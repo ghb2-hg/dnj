@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опитування для батьків: «Intellect Baby!»</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        babyBlue: {
+                            50: '#F0F7FF',
+                            100: '#E0EFFF',
+                            200: '#BAE0FF',
+                            400: '#5AA9F8',
+                            500: '#3B8EEA',
+                            600: '#2570CC',
+                        },
+                        warmPeach: {
+                            50: '#FFF8F3',
+                            100: '#FFEEE2',
+                            200: '#FFD9BF',
+                            400: '#FFA970',
+                            500: '#F58A42',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #F0F7FF 0%, #FFF8F3 50%, #F4F9FF 100%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Плавна поява секцій */
+        .fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Кастомні стилі для вибраних карток варіантів */
+        .option-card input:checked + .option-content {
+            background-color: #E0EFFF;
+            border-color: #3B8EEA;
+            box-shadow: 0 2px 8px rgba(59, 142, 234, 0.14);
+        }
+        .option-card input:checked + .option-content .custom-indicator {
+            background-color: #3B8EEA;
+            border-color: #3B8EEA;
+        }
+        .option-card input:checked + .option-content .custom-indicator svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .option-card input:disabled + .option-content {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        /* Шкала 1-5 */
+        .scale-btn input:checked + .scale-label {
+            background-color: #3B8EEA;
+            color: #ffffff;
+            border-color: #3B8EEA;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(59, 142, 234, 0.28);
+        }
+        /* Плаваючий тост для повідомлень */
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-slate-700 font-sans antialiased pb-14">
+
+    <!-- Фіксований верхній прогрес-бар -->
+    <div class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-babyBlue-100 shadow-sm">
+        <div class="max-w-2xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
+                <span class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-babyBlue-500"></span>
+                    Прогрес опитування
+                </span>
+                <span id="progress-text" class="text-babyBlue-600 font-semibold">0 з 7 обов’язкових</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-babyBlue-400 via-babyBlue-500 to-warmPeach-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основний контейнер -->
+    <main class="max-w-2xl mx-auto px-4 pt-6 sm:pt-8">
+
+        <!-- Контейнер форми опитування -->
+        <div id="survey-container" class="fade-in space-y-5">
+
+            <!-- Картка привітання / Вступне звернення -->
+            <header class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-babyBlue-100 relative overflow-hidden">
+                <!-- Декоративний елемент -->
+                <div class="absolute -top-10 -right-10 w-36 h-36 bg-warmPeach-100 rounded-full opacity-70 pointer-events-none"></div>
+                <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-babyBlue-100 rounded-full opacity-70 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-warmPeach-100 text-amber-800 text-xs sm:text-sm font-medium mb-4">
+                        <span>🧸</span>
+                        <span>Молодша група • Вік 3–4 роки</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 leading-tight mb-4">
+                        Опитування для батьків: знайомство з програмою «Intellect Baby!»
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                        Шановні батьки! Запрошуємо вас поділитися думкою щодо впровадження білінгвальної парціальної програми <strong>«Intellect Baby!»</strong>. Це легке та природне знайомство дітей 3–4 років з іноземною мовою через <strong>гру, казки, пісеньки та руханки</strong> — без жодного перевантаження.
+                    </p>
+                    <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-slate-500 pt-2 border-t border-slate-100">
+                        <span class="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl">
+                            <svg class="w-4 h-4 text-babyBlue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Займе 2–3 хвилини
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl">
+                            <svg class="w-4 h-4 text-babyBlue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            Добровільно та анонімно
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <form id="survey-form" novalidate class="space-y-5">
+
+                <!-- Запитання 1: Лінійна шкала 1–5 -->
+                <section id="card-q1" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-babyBlue-100 text-babyBlue-600 font-bold text-sm flex items-center justify-center">1</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Наскільки вам цікава ідея знайомства вашої дитини з іноземною мовою в садочку вже у віці 3–4 років? <span class="text-rose-400">*</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Оберіть оцінку від 1 до 5</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-2 sm:gap-3 mt-4">
+                        <label class="scale-btn cursor-pointer">
+                            <input type="radio" name="q1" value="1" class="sr-only" required>
+                            <div class="scale-label h-14 sm:h-16 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-700 transition-all hover:border-babyBlue-300">1</div>
+                        </label>
+                        <label class="scale-btn cursor-pointer">
+                            <input type="radio" name="q1" value="2" class="sr-only">
+                            <div class="scale-label h-14 sm:h-16 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-700 transition-all hover:border-babyBlue-300">2</div>
+                        </label>
+                        <label class="scale-btn cursor-pointer">
+                            <input type="radio" name="q1" value="3" class="sr-only">
+                            <div class="scale-label h-14 sm:h-16 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-700 transition-all hover:border-babyBlue-300">3</div>
+                        </label>
+                        <label class="scale-btn cursor-pointer">
+                            <input type="radio" name="q1" value="4" class="sr-only">
+                            <div class="scale-label h-14 sm:h-16 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-700 transition-all hover:border-babyBlue-300">4</div>
+                        </label>
+                        <label class="scale-btn cursor-pointer">
+                            <input type="radio" name="q1" value="5" class="sr-only">
+                            <div class="scale-label h-14 sm:h-16 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-700 transition-all hover:border-babyBlue-300">5</div>
+                        </label>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 mt-3 gap-4">
+                        <span class="max-w-[46%]">1 — Зовсім не цікаво / вважаю, що зарано</span>
+                        <span class="max-w-[46%] text-right">5 — Дуже цікаво, повністю підтримую</span>
+                    </div>
+                    <p id="err-q1" class="hidden text-xs text-rose-500 mt-2 font-medium">Будь ласка, оберіть оцінку від 1 до 5.</p>
+                </section>
+
+                <!-- Запитання 2: Прапорці + Інше -->
+                <section id="card-q2" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-babyBlue-100 text-babyBlue-600 font-bold text-sm flex items-center justify-center">2</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Чи мала ваша дитина раніше досвід контакту з іноземною мовою? <span class="text-rose-400">*</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Можна обрати кілька варіантів</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q2" value="Ні, поки що такого досвіду не було" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Ні, поки що такого досвіду не було</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q2" value="Так, дивиться мультфільми або слухає пісеньки іноземною мовою" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Так, дивиться мультфільми або слухає пісеньки іноземною мовою</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q2" value="Так, ми іноді граємося чи називаємо окремі слова вдома" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Так, ми іноді граємося чи називаємо окремі слова вдома</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q2" value="Так, дитина відвідує/відвідувала розвивальні заняття або гурток" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Так, дитина відвідує/відвідувала розвивальні заняття або гурток</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q2" id="q2-other-check" value="Інше" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Інше</span>
+                            </div>
+                        </label>
+                        <div id="q2-other-wrap" class="hidden pl-2 pt-1">
+                            <input type="text" id="q2-other-text" placeholder="Уточніть, будь ласка, ваш варіант..." class="w-full px-4 py-3 rounded-2xl border-2 border-babyBlue-200 bg-babyBlue-50/30 text-sm sm:text-base focus:outline-none focus:border-babyBlue-500 transition-colors">
+                        </div>
+                    </div>
+                    <p id="err-q2" class="hidden text-xs text-rose-500 mt-2 font-medium">Будь ласка, оберіть принаймні один варіант.</p>
+                </section>
+
+                <!-- Запитання 3: Прапорці (макс. 3) -->
+                <section id="card-q3" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-babyBlue-100 text-babyBlue-600 font-bold text-sm flex items-center justify-center">3</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Які результати від участі у програмі «Intellect Baby!» є для вас найважливішими? <span class="text-rose-400">*</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-babyBlue-600 font-medium mt-1">
+                                Оберіть до 3 варіантів (<span id="q3-count">0</span>/3)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q3" value="Позитивний досвід і цікавість до мови через гру та казки" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Позитивний досвід і цікавість до мови через гру та казки</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q3" value="Поповнення базового словникового запасу (кольори, тварини, рахунок, вітання)" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Поповнення базового словникового запасу (кольори, тварини, рахунок, вітання)</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q3" value="Розвиток пам’яті, уваги, слухового сприйняття та уяви" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Розвиток пам’яті, уваги, слухового сприйняття та уяви</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q3" value="Сміливість у спілкуванні та подолання сором’язливості" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Сміливість у спілкуванні та подолання сором’язливості</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q3" value="Гарна підготовка до подальшого вивчення мов у старших групах і школі" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Гарна підготовка до подальшого вивчення мов у старших групах і школі</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="err-q3" class="hidden text-xs text-rose-500 mt-2 font-medium">Будь ласка, оберіть від 1 до 3 найважливіших результатів.</p>
+                </section>
+
+                <!-- Запитання 4: Прапорці (необов'язкове) -->
+                <section id="card-q4" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-warmPeach-100 text-amber-700 font-bold text-sm flex items-center justify-center">4</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Що викликає у вас найбільші сумніви або побоювання щодо білінгвальної програми?
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Необов’язкове запитання • можна обрати кілька варіантів</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q4" value="Побоююся, що це може перевантажити дитину" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Побоююся, що це може перевантажити дитину</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q4" value="Переживаю, щоб це не завадило розвитку рідної мови (чи не почне плутати слова)" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Переживаю, щоб це не завадило розвитку рідної мови (чи не почне плутати слова)</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q4" value="Сумніваюся, чи зможе дитина зосередитися через вік або темперамент" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Сумніваюся, чи зможе дитина зосередитися через вік або темперамент</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q4" value="Можливі додаткові фінансові витрати (матеріали, оплата)" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Можливі додаткові фінансові витрати (матеріали, оплата)</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q4" value="Жодних побоювань немає — усе залежить від ігрової подачі" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Жодних побоювань немає — усе залежить від ігрової подачі</span>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Запитання 5: Один зі списку -->
+                <section id="card-q5" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-babyBlue-100 text-babyBlue-600 font-bold text-sm flex items-center justify-center">5</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Наскільки комфортною для вас є щоденна або регулярна ігрова практика (10–15 хвилин у формі гри, пісні чи руханки)? <span class="text-rose-400">*</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Оберіть один варіант</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q5" value="Підтримую — у такому короткому ігровому форматі це супер" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Підтримую — у такому короткому ігровому форматі це супер</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q5" value="Краще 2–3 рази на тиждень, а не щодня" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Краще 2–3 рази на тиждень, а не щодня</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q5" value="Поки що не впевнений(-а), хотілося б спробувати й подивитися на реакцію дитини" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Поки що не впевнений(-а), хотілося б спробувати й подивитися на реакцію дитини</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q5" value="Вважаю, що поки що не варто" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Вважаю, що поки що не варто</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="err-q5" class="hidden text-xs text-rose-500 mt-2 font-medium">Будь ласка, оберіть один із варіантів.</p>
+                </section>
+
+                <!-- Запитання 6: Прапорці -->
+                <section id="card-q6" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-babyBlue-100 text-babyBlue-600 font-bold text-sm flex items-center justify-center">6</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Як вам було б найзручніше отримувати зворотний зв’язок про успіхи малюка? <span class="text-rose-400">*</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Можна обрати кілька варіантів</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q6" value="Короткі відео- або фотозвіти у батьківському чаті" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Короткі відео- або фотозвіти у батьківському чаті</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q6" value="Картки чи списки нових слів/пісеньок, щоб іноді повторювати вдома" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Картки чи списки нових слів/пісеньок, щоб іноді повторювати вдома</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q6" value="Короткі усні коментарі від вихователя під час зустрічі" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Короткі усні коментарі від вихователя під час зустрічі</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="checkbox" name="q6" value="Тематичні міні-свята або відкриті ігрові заняття для батьків" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Тематичні міні-свята або відкриті ігрові заняття для батьків</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="err-q6" class="hidden text-xs text-rose-500 mt-2 font-medium">Будь ласка, оберіть принаймні один зручний формат.</p>
+                </section>
+
+                <!-- Запитання 7: Один зі списку -->
+                <section id="card-q7" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-babyBlue-100 text-babyBlue-600 font-bold text-sm flex items-center justify-center">7</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Чи готові ви час від часу підтримувати інтерес дитини вдома (наприклад, увімкнути знайому пісеньку чи пограти у вивчену гру)? <span class="text-rose-400">*</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Оберіть один варіант</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q7" value="Так, із задоволенням" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Так, із задоволенням</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q7" value="Так, якщо це займатиме не більше 5–10 хвилин і не потребуватиме моїх знань мови" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Так, якщо це займатиме не більше 5–10 хвилин і не потребуватиме моїх знань мови</span>
+                            </div>
+                        </label>
+                        <label class="option-card block cursor-pointer">
+                            <input type="radio" name="q7" value="Скоріше ні, бракує часу" class="sr-only">
+                            <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 transition-all hover:border-babyBlue-200">
+                                <span class="custom-indicator flex-shrink-0 w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                                    <svg class="w-2.5 h-2.5 text-white opacity-0 transform scale-50 transition-all" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-700">Скоріше ні, бракує часу</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="err-q7" class="hidden text-xs text-rose-500 mt-2 font-medium">Будь ласка, оберіть один із варіантів.</p>
+                </section>
+
+                <!-- Запитання 8: Текстове поле -->
+                <section id="card-q8" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-warmPeach-100 text-amber-700 font-bold text-sm flex items-center justify-center">8</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Чи є у вас додаткові запитання до адміністрації або вихователів щодо програми «Intellect Baby!» (методика, розклад, вартість, матеріали тощо)?
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Необов’язкове запитання</p>
+                        </div>
+                    </div>
+                    <textarea id="q8" rows="3" placeholder="Напишіть ваші запитання тут..." class="w-full p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/40 text-sm sm:text-base text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-babyBlue-400 transition-colors resize-y"></textarea>
+                </section>
+
+                <!-- Запитання 9: Текстове поле -->
+                <section id="card-q9" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-warmPeach-100 text-amber-700 font-bold text-sm flex items-center justify-center">9</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                Поділіться, будь ласка, вашими побажаннями або особливостями дитини, які нам варто врахувати (наприклад, улюблені теми, мультики, сором’язливість).
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Необов’язкове запитання</p>
+                        </div>
+                    </div>
+                    <textarea id="q9" rows="3" placeholder="Розкажіть коротко про вподобання малюка..." class="w-full p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/40 text-sm sm:text-base text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-babyBlue-400 transition-colors resize-y"></textarea>
+                </section>
+
+                <!-- Кнопка надсилання -->
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-babyBlue-500 to-babyBlue-600 hover:from-babyBlue-600 hover:to-babyBlue-700 active:scale-[0.99] text-white font-semibold text-base sm:text-lg shadow-lg shadow-babyBlue-500/25 transition-all flex items-center justify-center gap-2">
+                        <span>Надіслати відповіді</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                    <p class="text-center text-xs text-slate-400 mt-3">
+                        Поля, позначені <span class="text-rose-400">*</span>, є обов’язковими для заповнення
+                    </p>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Екран подяки та підсумку (спочатку прихований) -->
+        <div id="thank-you-container" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-babyBlue-100 text-center relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-36 h-36 bg-babyBlue-100 rounded-full opacity-60 pointer-events-none"></div>
+                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-warmPeach-100 rounded-full opacity-70 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-babyBlue-100 to-warmPeach-100 flex items-center justify-center text-3xl shadow-inner">
+                        💛
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-3">
+                        Дякуємо за участь!
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
+                        Щиро дякуємо за вашу відповідь та активну участь у житті нашої групи! 💙💛 Ваші відповіді допоможуть нам зробити знайомство малюків із програмою «Intellect Baby!» максимально комфортним, радісним і корисним.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Картка з підсумком відповідей -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>📋</span> Підсумок ваших відповідей
+                    </h3>
+                    <span id="summary-date" class="text-xs text-slate-400"></span>
+                </div>
+                <div id="summary-content" class="space-y-4 text-sm sm:text-base text-slate-700"></div>
+
+                <!-- Кнопки дій -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-5 border-t border-slate-100">
+                    <button id="copy-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-babyBlue-500 hover:bg-babyBlue-600 active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-md shadow-babyBlue-500/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Скопіювати відповіді</span>
+                    </button>
+                    <button id="download-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-warmPeach-100 hover:bg-warmPeach-200 active:scale-[0.98] text-amber-900 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Завантажити .txt звіт</span>
+                    </button>
+                </div>
+
+                <button id="restart-btn" type="button" class="w-full mt-3 py-3 text-sm font-medium text-slate-500 hover:text-babyBlue-600 transition-colors">
+                    ← Повернутися та змінити відповіді
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Спливаюче повідомлення (Toast) замість alert() -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-800 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transform translate-y-4 whitespace-nowrap">
+        Повідомлення
+    </div>
+
+    <script>
+        (function () {
+            const form = document.getElementById('survey-form');
+            const surveyContainer = document.getElementById('survey-container');
+            const thankYouContainer = document.getElementById('thank-you-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+
+            const q2OtherCheck = document.getElementById('q2-other-check');
+            const q2OtherWrap = document.getElementById('q2-other-wrap');
+            const q2OtherText = document.getElementById('q2-other-text');
+
+            const q3Checkboxes = document.querySelectorAll('input[name="q3"]');
+            const q3Count = document.getElementById('q3-count');
+
+            const summaryContent = document.getElementById('summary-content');
+            const summaryDate = document.getElementById('summary-date');
+            const copyBtn = document.getElementById('copy-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const toast = document.getElementById('toast');
+
+            let generatedReportText = '';
+            let toastTimer = null;
+
+            // Показати ненав'язливе повідомлення
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2600);
+            }
+
+            // Показати/приховати поле "Інше" для питання 2
+            q2OtherCheck.addEventListener('change', () => {
+                if (q2OtherCheck.checked) {
+                    q2OtherWrap.classList.remove('hidden');
+                    q2OtherText.focus();
+                } else {
+                    q2OtherWrap.classList.add('hidden');
+                    q2OtherText.value = '';
+                }
+            });
+
+            // Обмеження вибору до 3 варіантів у питанні 3
+            function updateQ3Limit() {
+                const checked = Array.from(q3Checkboxes).filter(cb => cb.checked);
+                q3Count.textContent = checked.length;
+
+                if (checked.length >= 3) {
+                    q3Checkboxes.forEach(cb => {
+                        if (!cb.checked) cb.disabled = true;
+                    });
+                } else {
+                    q3Checkboxes.forEach(cb => {
+                        cb.disabled = false;
+                    });
+                }
+            }
+
+            q3Checkboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    updateQ3Limit();
+                    updateProgress();
+                });
+            });
+
+            // Перевірка прогресу заповнення (7 ключових запитань: q1, q2, q3, q5, q6, q7 + бонус за q4/q8/q9)
+            function updateProgress() {
+                let completed = 0;
+                const totalRequired = 6;
+
+                if (document.querySelector('input[name="q1"]:checked')) completed++;
+                if (document.querySelectorAll('input[name="q2"]:checked').length > 0) completed++;
+                if (document.querySelectorAll('input[name="q3"]:checked').length > 0) completed++;
+                if (document.querySelector('input[name="q5"]:checked')) completed++;
+                if (document.querySelectorAll('input[name="q6"]:checked').length > 0) completed++;
+                if (document.querySelector('input[name="q7"]:checked')) completed++;
+
+                // Прогрес-бар враховує 6 обов'язкових + ще 3 необов'язкових (q4, q8, q9) для точної візуалізації
+                const optionalCompleted =
+                    (document.querySelectorAll('input[name="q4"]:checked').length > 0 ? 1 : 0) +
+                    (document.getElementById('q8').value.trim() ? 1 : 0) +
+                    (document.getElementById('q9').value.trim() ? 1 : 0);
+
+                const percentage = Math.min(100, Math.round(((completed * 1.3 + optionalCompleted * 0.4) / (totalRequired * 1.3 + 1.2)) * 100));
+                progressBar.style.width = percentage + '%';
+                progressText.textContent = `${completed} з ${totalRequired} обов’язкових`;
+            }
+
+            // Приховати помилку при взаємодії з карткою
+            function clearError(id) {
+                const err = document.getElementById('err-' + id);
+                const card = document.getElementById('card-' + id);
+                if (err) err.classList.add('hidden');
+                if (card) card.classList.remove('border-rose-300', 'bg-rose-50/20');
+            }
+
+            function markError(id) {
+                const err = document.getElementById('err-' + id);
+                const card = document.getElementById('card-' + id);
+                if (err) err.classList.remove('hidden');
+                if (card) card.classList.add('border-rose-300', 'bg-rose-50/20');
+                return card;
+            }
+
+            form.addEventListener('change', (e) => {
+                if (e.target.name) clearError(e.target.name);
+                updateProgress();
+            });
+            document.getElementById('q8').addEventListener('input', updateProgress);
+            document.getElementById('q9').addEventListener('input', updateProgress);
+
+            // Допоміжна функція отримання вибраних чекбоксів
+            function getCheckedValues(name) {
+                return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => {
+                    if (name === 'q2' && el.value === 'Інше') {
+                        const extra = q2OtherText.value.trim();
+                        return extra ? `Інше: ${extra}` : 'Інше';
+                    }
+                    return el.value;
+                });
+            }
+
+            // Екранування HTML для безпечного рендеру
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Обробка відправки форми
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                let firstErrorCard = null;
+                const q1 = document.querySelector('input[name="q1"]:checked')?.value || '';
+                const q2 = getCheckedValues('q2');
+                const q3 = getCheckedValues('q3');
+                const q4 = getCheckedValues('q4');
+                const q5 = document.querySelector('input[name="q5"]:checked')?.value || '';
+                const q6 = getCheckedValues('q6');
+                const q7 = document.querySelector('input[name="q7"]:checked')?.value || '';
+                const q8 = document.getElementById('q8').value.trim();
+                const q9 = document.getElementById('q9').value.trim();
+
+                if (!q1) firstErrorCard = firstErrorCard || markError('q1');
+                if (q2.length === 0) firstErrorCard = firstErrorCard || markError('q2');
+                if (q3.length === 0 || q3.length > 3) firstErrorCard = firstErrorCard || markError('q3');
+                if (!q5) firstErrorCard = firstErrorCard || markError('q5');
+                if (q6.length === 0) firstErrorCard = firstErrorCard || markError('q6');
+                if (!q7) firstErrorCard = firstErrorCard || markError('q7');
+
+                if (firstErrorCard) {
+                    firstErrorCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    showToast('Будь ласка, дайте відповідь на всі обов’язкові запитання');
+                    return;
+                }
+
+                // Дані для підсумку
+                const now = new Date();
+                const dateStr = now.toLocaleString('uk-UA', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+                summaryDate.textContent = dateStr;
+
+                const items = [
+                    { q: '1. Інтерес до іноземної мови (3–4 роки)', a: `${q1} з 5` },
+                    { q: '2. Попередній досвід контакту з мовою', a: q2.join('; ') },
+                    { q: '3. Найважливіші результати (до 3)', a: q3.join('; ') },
+                    { q: '4. Сумніви або побоювання', a: q4.length ? q4.join('; ') : 'Не вказано' },
+                    { q: '5. Комфорт регулярної ігрової практики (10–15 хв)', a: q5 },
+                    { q: '6. Зручний формат зворотного зв’язку', a: q6.join('; ') },
+                    { q: '7. Готовність підтримувати інтерес вдома', a: q7 },
+                    { q: '8. Додаткові запитання', a: q8 || 'Немає' },
+                    { q: '9. Побажання та особливості дитини', a: q9 || 'Немає' }
+                ];
+
+                // Рендер картки підсумку
+                summaryContent.innerHTML = items.map(item => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="text-xs font-semibold text-babyBlue-600 mb-1">${escapeHtml(item.q)}</div>
+                        <div class="text-slate-700 leading-relaxed">${escapeHtml(item.a)}</div>
+                    </div>
+                `).join('');
+
+                // Формування тексту для копіювання / завантаження
+                generatedReportText = [
+                    'ОПИТУВАННЯ ДЛЯ БАТЬКІВ: ПРОГРАМА «Intellect Baby!» (молодша група)',
+                    `Дата заповнення: ${dateStr}`,
+                    '--------------------------------------------------',
+                    ...items.map(item => `${item.q}:\n— ${item.a}\n`)
+                ].join('\n');
+
+                // Перехід на екран подяки
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Опитування завершено ✓';
+                surveyContainer.classList.add('hidden');
+                thankYouContainer.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Копіювання тексту через document.execCommand('copy')
+            copyBtn.addEventListener('click', () => {
+                try {
+                    const tempArea = document.createElement('textarea');
+                    tempArea.value = generatedReportText;
+                    tempArea.style.position = 'fixed';
+                    tempArea.style.opacity = '0';
+                    document.body.appendChild(tempArea);
+                    tempArea.select();
+                    tempArea.setSelectionRange(0, 99999);
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(tempArea);
+                    if (ok) {
+                        showToast('Відповіді скопійовано! Можна вставити у чат 💬');
+                    } else {
+                        showToast('Не вдалося скопіювати автоматично');
+                    }
+                } catch (err) {
+                    showToast('Помилка під час копіювання');
+                }
+            });
+
+            // Завантаження .txt звіту
+            downloadBtn.addEventListener('click', () => {
+                try {
+                    const blob = new Blob(['\uFEFF' + generatedReportText], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'opituvannya_Intellect_Baby.txt';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Файл .txt успішно завантажено');
+                } catch (err) {
+                    showToast('Не вдалося завантажити файл');
+                }
+            });
+
+            // Повернення до форми для редагування
+            restartBtn.addEventListener('click', () => {
+                thankYouContainer.classList.add('hidden');
+                surveyContainer.classList.remove('hidden');
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Початкове оновлення прогрес-бару
+            updateProgress();
+        })();
+    </script>
+</body>
+</html>
